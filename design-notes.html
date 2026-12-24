@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design notes — Maison Éclat (Concept study)</title>
+<meta name="description" content="Honest design notes for Maison Éclat: a self-initiated concept landing page. What was decided, why, and what was deliberately left out." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --ink:#0B0A08;
+    --ink-soft:#2A2620;
+    --cream:#EFE9DE;
+    --paper:#FBF9F4;
+    --muted:#4F4940;
+    --muted-light:#6B6459;
+    --line:rgba(11,10,8,.18);
+    --line-strong:rgba(11,10,8,.42);
+    --bronze:#8B6A3E;        /* text-safe bronze on paper */
+    --bronze-bright:#B08A5A; /* decorative only */
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --pad:clamp(20px,4.2vw,64px);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--cream)}
+  body{
+    margin:0;
+    font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-weight:400;
+    font-size:16px;
+    line-height:1.7;
+    color:var(--ink);
+    background:var(--cream);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:clip;
+  }
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  ::selection{background:var(--bronze);color:var(--paper)}
+
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.88em;
+    background:rgba(11,10,8,.08);
+    color:var(--ink);
+    padding:2px 6px;
+    border-radius:3px;
+  }
+
+  /* Very subtle fixed texture — no longer interferes with text */
+  .bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:url('https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1600&q=60');
+    background-size:cover;background-position:center 40%;
+    opacity:.045;
+    filter:grayscale(.55) contrast(1.05) saturate(.6);
+  }
+  .grain{
+    position:fixed;inset:0;z-index:55;pointer-events:none;opacity:.028;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Top bar ---------- */
+  .bar{
+    position:sticky;top:0;z-index:60;
+    background:var(--paper);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .bar-inner{
+    max-width:1120px;margin:0 auto;padding:14px var(--pad);
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .back{
+    display:inline-flex;align-items:center;gap:9px;
+    color:var(--ink);font-weight:500;
+    letter-spacing:.14em;
+    transition:gap .35s var(--ease),color .3s;
+  }
+  .back:hover{gap:15px;color:var(--bronze)}
+  .bar-meta{display:none;color:var(--muted)}
+  @media(min-width:640px){.bar-meta{display:inline}}
+
+  main{position:relative;z-index:10}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    max-width:1120px;margin:0 auto;
+    padding:clamp(48px,8vw,104px) var(--pad) clamp(32px,4vw,56px);
+  }
+  .kicker{
+    margin:0 0 20px;
+    font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+    font-weight:600;
+    color:var(--bronze);
+  }
+  .hero h1{
+    margin:0;max-width:22ch;
+    font-family:'Bodoni Moda',Georgia,serif;font-weight:400;
+    font-size:clamp(2.3rem,6.4vw,5rem);
+    line-height:1.0;letter-spacing:-.03em;
+    color:var(--ink);
+  }
+  .hero h1 em{font-style:italic;color:var(--bronze)}
+  .lede{
+    margin:clamp(20px,2.6vw,30px) 0 0;max-width:62ch;
+    font-size:clamp(15.5px,1.2vw,17.5px);
+    line-height:1.8;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Honest notice (solid surface now) ---------- */
+  .notice{
+    margin-top:clamp(26px,3.6vw,42px);
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    border-left:3px solid var(--bronze);
+    padding:clamp(20px,2.4vw,28px) clamp(22px,2.6vw,32px);
+    display:grid;gap:12px;
+    max-width:74ch;
+  }
+  .notice strong{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    font-weight:600;color:var(--ink);
+  }
+  .notice p{
+    margin:0;
+    font-size:15px;line-height:1.8;
+    color:var(--ink-soft);
+  }
+  .notice p b{color:var(--ink);font-weight:600}
+
+  /* ---------- Specs card ---------- */
+  .specs{
+    margin:clamp(32px,4vw,56px) 0 0;
+    padding:0;
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    display:grid;grid-template-columns:1fr 1fr;
+  }
+  .specs > div{
+    padding:18px 22px;
+    border-bottom:1px solid var(--line);
+    border-right:1px solid var(--line);
+  }
+  .specs > div:nth-child(2n){border-right:none}
+  .specs > div:nth-last-child(-n+2){border-bottom:none}
+  .specs dt{
+    font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    font-weight:600;
+    color:var(--muted);margin-bottom:6px;
+  }
+  .specs dd{
+    margin:0;font-size:15px;line-height:1.65;
+    color:var(--ink);
+  }
+  @media(max-width:640px){
+    .specs{grid-template-columns:1fr}
+    .specs > div{border-right:none}
+    .specs > div:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
+    .specs > div:last-child{border-bottom:none}
+  }
+
+  /* ---------- Note sections: solid paper cards ---------- */
+  .note{
+    max-width:1120px;margin:0 auto;
+    padding:0 var(--pad) clamp(18px,2.4vw,28px);
+  }
+  .note-grid{
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    padding:clamp(24px,3.4vw,48px);
+    display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);
+    gap:clamp(20px,4vw,56px);
+    align-items:start;
+  }
+  .note h2{
+    margin:0;
+    font-family:'Bodoni Moda',Georgia,serif;font-weight:400;
+    font-size:clamp(1.65rem,3.2vw,2.75rem);
+    line-height:1.08;letter-spacing:-.02em;
+    color:var(--ink);
+  }
+  .note h2 em{font-style:italic;color:var(--bronze)}
+  .note .num{
+    display:block;margin-bottom:14px;
+    font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .body p{
+    margin:0 0 16px;
+    font-size:16px;line-height:1.85;
+    color:var(--ink);
+  }
+  .body p:last-child{margin-bottom:0}
+  .body p.muted{color:var(--muted)}
+
+  /* ---------- Decision list ---------- */
+  .decisions{
+    margin:0;padding:0;list-style:none;
+    border-top:1px solid var(--line-strong);
+  }
+  .decisions li{
+    display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);
+    gap:clamp(12px,2.4vw,32px);
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .decisions li:last-child{border-bottom:none;padding-bottom:0}
+  .decisions .what{
+    font-family:'Bodoni Moda',Georgia,serif;
+    font-size:17px;line-height:1.35;
+    color:var(--ink);
+    font-weight:500;
+  }
+  .decisions .why{
+    font-size:15px;line-height:1.8;
+    color:var(--ink-soft);
+  }
+  .decisions .why b{color:var(--ink);font-weight:600}
+
+  /* ---------- "Left out" / "Limits" lists ---------- */
+  .skip{
+    margin:0;padding:0;list-style:none;
+    border-top:1px solid var(--line-strong);
+  }
+  .skip li{
+    display:flex;gap:14px;align-items:flex-start;
+    font-size:15.5px;line-height:1.8;
+    color:var(--ink-soft);
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .skip li:last-child{border-bottom:none;padding-bottom:0}
+  .skip li::before{
+    content:'—';color:var(--bronze);font-weight:600;flex:0 0 auto;
+  }
+  .skip li b{color:var(--ink);font-weight:600}
+
+  /* ---------- Callout quote ---------- */
+  .callout{
+    margin:22px 0 0;
+    padding:4px 0 4px 18px;
+    border-left:3px solid var(--bronze);
+    font-family:'Bodoni Moda',Georgia,serif;
+    font-style:italic;
+    font-size:clamp(17px,1.8vw,21px);
+    line-height:1.55;
+    color:var(--ink);
+    max-width:56ch;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta{
+    max-width:1120px;margin:0 auto;
+    padding:clamp(36px,5vw,72px) var(--pad);
+    display:flex;flex-wrap:wrap;
+    justify-content:space-between;align-items:center;gap:24px;
+  }
+  .cta h2{
+    margin:0;max-width:18ch;
+    font-family:'Bodoni Moda',Georgia,serif;font-weight:400;
+    font-size:clamp(1.8rem,4vw,3.2rem);
+    line-height:1.03;letter-spacing:-.025em;
+    color:var(--ink);
+  }
+  .cta h2 em{font-style:italic;color:var(--bronze)}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--ink);color:var(--paper);
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:600;
+    padding:16px 28px;border-radius:999px;
+    transition:background .35s,transform .4s var(--ease);
+  }
+  .btn:hover{background:var(--bronze);transform:translateY(-2px)}
+
+  /* ---------- Footer ---------- */
+  footer{
+    position:relative;z-index:10;
+    background:var(--paper);
+    border-top:1px solid var(--line-strong);
+    padding:clamp(24px,3.4vw,40px) var(--pad);
+  }
+  .foot-inner{
+    max-width:1120px;margin:0 auto;
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;
+    font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .foot-inner strong{
+    font-weight:600;color:var(--ink);
+    letter-spacing:.02em;text-transform:none;font-size:13px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:760px){
+    .note-grid{grid-template-columns:1fr;gap:22px}
+    .decisions li{grid-template-columns:1fr;gap:8px}
+    .decisions .what{font-size:16px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="bar">
+    <div class="bar-inner">
+      <a class="back" href="./index.html">← Back to the concept</a>
+      <span class="bar-meta">Design notes · Study 04</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <p class="kicker">Concept study · not a client project</p>
+      <h1>Design notes for <em>Maison Éclat</em></h1>
+      <p class="lede">
+        This page explains the thinking behind the concept landing page you just came from.
+        Not results, not fake numbers — just what was decided, why, and what was left out on purpose.
+      </p>
+
+      <div class="notice">
+        <strong>Read this first</strong>
+        <p>
+          <b>Maison Éclat is fictional.</b> It is a self-initiated study, not a commissioned project.
+          There is no real business, no real clients, no traffic, and no conversion data.
+          The imagery is placeholder photography from Unsplash and the business details
+          (address, hours, prices, “4,000+ readings”) are invented content for the fictional studio.
+        </p>
+        <p>
+          Everything below is a <b>design rationale</b>, not a performance report.
+        </p>
+      </div>
+
+      <dl class="specs">
+        <div>
+          <dt>Type</dt>
+          <dd>Self-initiated concept study</dd>
+        </div>
+        <div>
+          <dt>My role</dt>
+          <dd>Art direction, copy, front-end</dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>HTML5, CSS3, vanilla JS — no frameworks, no libraries, no build step</dd>
+        </div>
+        <div>
+          <dt>Typography</dt>
+          <dd>Bodoni Moda (display) + DM Sans (interface), via Google Fonts</dd>
+        </div>
+        <div>
+          <dt>Imagery</dt>
+          <dd>Placeholder photos from Unsplash; would be replaced with the studio’s own photos in a real project</dd>
+        </div>
+        <div>
+          <dt>Data</dt>
+          <dd>None collected. The booking form is a front-end demo only</dd>
+        </div>
+        <div>
+          <dt>Timeline</dt>
+          <dd>Two days, part-time</dd>
+        </div>
+        <div>
+          <dt>Accessibility</dt>
+          <dd>Semantic landmarks, labelled inputs, alt text, visible focus states, reduced-motion support</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- 01 Premise -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">01 / Premise</span>The brief I gave <em>myself</em></h2>
+        <div class="body">
+          <p>
+            Skincare and beauty studios usually end up with one of two website types: a soft pink template with
+            generic “book now” buttons, or an agency-built page that looks like a SaaS product launch.
+          </p>
+          <p class="muted">
+            I wanted to test a third direction: a page that reads more like a small magazine feature,
+            where the booking path is still obvious within five sections. The constraint was to keep it
+            buildable as a single static page, with no backend and no heavy dependencies.
+          </p>
+          <p class="callout">
+            “Can a skincare studio page feel editorial rather than promotional — and still make booking obvious?”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Layout -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">02 / Layout</span>Reading rhythm</h2>
+        <div class="body">
+          <ul class="decisions">
+            <li>
+              <span class="what">12-column grid, 7/5 split</span>
+              <span class="why">
+                <b>Why:</b> the image side gets more room than the copy side. It stops the copy from looking like
+                a wall of text, and it breaks the symmetry that makes pages look generated.
+              </span>
+            </li>
+            <li>
+              <span class="what">Rows alternate left/right</span>
+              <span class="why">
+                <b>Why:</b> the eye needs a new entry point on each scroll. Alternating keeps attention without
+                adding colour or motion.
+              </span>
+            </li>
+            <li>
+              <span class="what">Vertical offset between image and copy</span>
+              <span class="why">
+                <b>Why:</b> a small 26px counter-offset is enough to feel composed by hand rather than snapped to a
+                perfect centre line. This is the main anti-template detail of the layout.
+              </span>
+            </li>
+            <li>
+              <span class="what">Full-bleed dark hero</span>
+              <span class="why">
+                <b>Why:</b> one strong focal point. The photo is darkened with a multi-stop gradient so oversized
+                serif type stays readable at every screen size — no text box floating over the image.
+              </span>
+            </li>
+            <li>
+              <span class="what">Figure captions (“Fig. 01”…)</span>
+              <span class="why">
+                <b>Why:</b> small editorial captions signal craft and give the page a print-like voice. They also
+                make placeholder photos feel intentional instead of decorative.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Type & colour -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">03 / Type &amp; colour</span>Quiet, not pink</h2>
+        <div class="body">
+          <ul class="decisions">
+            <li>
+              <span class="what">Bodoni Moda + DM Sans</span>
+              <span class="why">
+                <b>Why:</b> a high-contrast serif carries the fashion/beauty tone, while a neutral sans handles
+                prices, labels and form fields. Only two families — no third font to dilute it.
+              </span>
+            </li>
+            <li>
+              <span class="what">Ink / cream / bronze</span>
+              <span class="why">
+                <b>Why:</b> the obvious move in skincare is pink or pastel. Muted bronze on cream reads more
+                expensive and ages better. No purple-blue gradients, no neon accents.
+              </span>
+            </li>
+            <li>
+              <span class="what">Paper grain over the whole page</span>
+              <span class="why">
+                <b>Why:</b> flat digital colour looks synthetic. A very light noise layer gives a printed feel,
+                which is the single cheapest way to make a page feel art-directed.
+              </span>
+            </li>
+            <li>
+              <span class="what">Fixed, faded background</span>
+              <span class="why">
+                <b>Why:</b> one image sits behind the whole document at low opacity. It ties sections together
+                and gives the scroll a sense of continuity without competing with content.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Motion -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">04 / Motion</span>Used twice, <em>not everywhere</em></h2>
+        <div class="body">
+          <p>
+            Motion is limited to a parallax hero, a single fixed-background quote band, a CSS-only marquee and a
+            soft reveal on scroll. That’s it.
+          </p>
+          <p class="muted">
+            No scroll-jacking, no animated counters, no hover-and-shake. The quote band uses
+            <code>background-attachment: fixed</code>, which is deliberately disabled under 980px because iOS handles it
+            badly. The marquee is pure CSS — it pauses on hover and freezes entirely under
+            <code>prefers-reduced-motion</code>.
+          </p>
+          <p class="callout">
+            Motion should mark a moment, not follow the cursor around the page.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Booking path -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">05 / Booking path</span>One action, repeated</h2>
+        <div class="body">
+          <ul class="decisions">
+            <li>
+              <span class="what">A single call to action</span>
+              <span class="why">
+                <b>Why:</b> “Book a skin reading” appears in the header, the hero, each row, and the final form.
+                Same wording everywhere — no competing “subscribe”, “shop”, or “learn more”.
+              </span>
+            </li>
+            <li>
+              <span class="what">Treatment index instead of pricing cards</span>
+              <span class="why">
+                <b>Why:</b> a studio menu (duration, price, one-line description) reads like a real place.
+                Three identical cards with a “Most popular” badge is the most recognisable template pattern,
+                so it was removed.
+              </span>
+            </li>
+            <li>
+              <span class="what">Four-field form</span>
+              <span class="why">
+                <b>Why:</b> name, contact, concern, note. Enough to qualify a request, short enough to fill on a
+                phone. The confirmation text explicitly says nothing was sent — because it is a demo.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 Left out -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">06 / Left out</span>Deliberate omissions</h2>
+        <div class="body">
+          <ul class="skip">
+            <li><span><b>No fake testimonials.</b> The concept page uses studio notes rather than invented named clients with photos and star ratings.</span></li>
+            <li><span><b>No “results” claims.</b> No “+40% conversions”, no “Lighthouse 100” badges, no awards.</span></li>
+            <li><span><b>No cookie banner or analytics.</b> A concept page has nothing to track.</span></li>
+            <li><span><b>No carousel or slider.</b> They hide content and date the design.</span></li>
+            <li><span><b>No stock “team photo” grid.</b> One fictional founder name is enough for a concept.</span></li>
+            <li><span><b>No newsletter popup.</b> It would contradict the brand’s “no pressure” voice.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Limitations -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">07 / Honest limits</span>What this is <em>not</em></h2>
+        <div class="body">
+          <ul class="skip">
+            <li><span><b>Not tested with real users.</b> No A/B test, no heatmaps, no interviews. The reasoning above is design judgement, not evidence.</span></li>
+            <li><span><b>Not benchmarked.</b> I have not published performance scores; the page avoids heavy dependencies by design, but I’m not claiming specific numbers.</span></li>
+            <li><span><b>Not production-ready as a business.</b> The form doesn’t send anywhere, there’s no booking integration, no CMS, no legal pages.</span></li>
+            <li><span><b>Placeholder imagery.</b> All photos are Unsplash stand-ins. A real studio would supply its own photography, which would change the art direction.</span></li>
+          </ul>
+          <p class="muted" style="margin-top:20px">
+            In a real engagement, the next steps would be: content from the client, real photos, a booking
+            integration (Calendly or a studio system), analytics, and an accessibility pass with a screen reader.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 Fictional content -->
+    <section class="note">
+      <div class="note-grid">
+        <h2><span class="num">08 / Fictional content</span>What’s invented</h2>
+        <div class="body">
+          <p>
+            Everything specific on the concept page belongs to the fictional studio: the name <em>Maison Éclat</em>,
+            the Paris address, opening hours, treatment names, prices in euros, the founder “Maren Lefèvre”,
+            the “Est. 2019”, and the stat “4,000+ skin readings”. None of these are real figures or real people.
+          </p>
+          <p class="muted">
+            The footer of the concept page states this explicitly, and the booking form says it is a demo.
+            I’ve kept the fiction consistent only so the layout could be judged with realistic-length content.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <h2>See the <em>concept</em> again</h2>
+      <a class="btn" href="./index.html">Open the live concept ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <span>
+        Concept study — <strong>design notes written &amp; coded by Ramin Khoie</strong>
+      </span>
+      <span>HTML · CSS · Vanilla JS · 2026</span>
+    </div>
+  </footer>
+</body>
+</html>
